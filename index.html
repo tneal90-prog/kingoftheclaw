@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>King of the Claw — Claw machine empire coming to a town near you</title>
+<meta name="description" content="Claw machine empire coming to a town near you. In the meantime, enjoy our game.">
+<meta property="og:title" content="King of the Claw">
+<meta property="og:description" content="Claw machine empire coming to a town near you. In the meantime, enjoy our game.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://kingoftheclaw.com/logo-wide.webp">
+<meta property="og:url" content="https://kingoftheclaw.com/">
+<meta name="theme-color" content="#11162b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #11162b;
+    --cream: #fff3d1;
+    --cream-2: #ffe9ad;
+    --gold: #ffc20e;
+    --red: #e3262b;
+    --red-dark: #a3161a;
+    --display: "Titan One", "Arial Rounded MT Bold", "Arial Black", sans-serif;
+    --body: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  body {
+    margin: 0; font-family: var(--body); font-size: 18px; line-height: 1.5;
+    color: var(--ink); background: var(--cream); overflow-x: hidden;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Striped awning across the top */
+  .awning {
+    height: 46px;
+    background: repeating-linear-gradient(90deg, var(--red) 0 44px, #fff 44px 88px);
+    border-bottom: 4px solid var(--ink);
+    -webkit-mask: radial-gradient(22px 16px at 22px 100%, transparent 98%, #000) 0 0 / 44px 100%;
+            mask: radial-gradient(22px 16px at 22px 100%, transparent 98%, #000) 0 0 / 44px 100%;
+    border-bottom: 0;
+  }
+
+  /* Hero: sunburst poster */
+  .hero { position: relative; }
+  .hero::before {
+    content: ""; position: absolute; inset: -46px 0 0; z-index: -1;
+    background:
+      radial-gradient(closest-side at 30% 42%, transparent 0 30%, var(--cream) 100%),
+      repeating-conic-gradient(from 0deg at 30% 42%, var(--cream-2) 0 7.5deg, var(--cream) 7.5deg 15deg);
+  }
+  .hero .wrap {
+    display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center;
+    padding-top: 34px; padding-bottom: 84px;
+  }
+  h1 { margin: 0; line-height: 0; }
+  .badge { display: block; overflow: hidden; max-width: 600px; aspect-ratio: 1200 / 887; filter: drop-shadow(0 10px 0 rgba(17,22,43,.12)); }
+  .badge img { display: block; width: 147.8%; max-width: none; height: auto; margin-left: -23.9%; }
+  .tagline {
+    font-family: var(--display); font-size: clamp(30px, 4.3vw, 54px); line-height: 1.04;
+    margin: 18px 0 14px; max-width: 13em; text-wrap: balance;
+  }
+  .tagline span { color: var(--red); }
+  .meantime { font-size: 21px; font-weight: 500; margin: 0; display: flex; align-items: center; gap: 12px; }
+  .meantime svg { width: 54px; height: 26px; flex: none; }
+
+  /* The cabinet */
+  .machine {
+    justify-self: center; width: 100%; max-width: 380px; position: relative;
+    background: var(--red); border: 4px solid var(--ink); border-radius: 18px 18px 8px 8px;
+    padding: 14px 14px 20px; box-shadow: 12px 12px 0 var(--ink); outline: none;
+    scroll-margin-top: 20px;
+  }
+  .machine:focus-visible { box-shadow: 12px 12px 0 var(--ink), 0 0 0 4px var(--gold); }
+  .marquee {
+    font-family: var(--display); text-align: center; font-size: 19px; letter-spacing: .03em;
+    color: var(--ink); background: var(--gold); border: 3px solid var(--ink); border-radius: 10px;
+    padding: 6px; margin-bottom: 12px;
+  }
+  canvas {
+    display: block; width: 100%; height: auto; border-radius: 8px;
+    background: linear-gradient(#0c1022, #1c2550); border: 3px solid var(--ink);
+    touch-action: none; cursor: ew-resize;
+  }
+  .status {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    color: #fff; font-weight: 500; padding: 12px 2px 10px; font-size: 16px;
+  }
+  .status b { font-family: var(--display); font-weight: 400; color: var(--gold); }
+  .controls { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 10px; }
+  .controls button {
+    font-family: var(--display); font-size: 19px; color: var(--cream);
+    background: var(--ink); border: 3px solid var(--ink); border-radius: 10px; padding: 12px 0;
+    box-shadow: 0 5px 0 var(--red-dark); cursor: pointer; touch-action: manipulation;
+    -webkit-user-select: none; user-select: none;
+  }
+  .controls button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--red-dark); }
+  .controls .drop { background: var(--gold); color: var(--ink); }
+  .hint { text-align: center; color: #fff; font-size: 14px; margin: 14px 0 0; }
+
+  /* Ticker */
+  .ticker {
+    background: var(--gold); border-block: 4px solid var(--ink); overflow: hidden; white-space: nowrap;
+    font-family: var(--display); font-size: 22px; padding: 10px 0; transform: rotate(-1.2deg) scale(1.02);
+  }
+  .ticker div { display: inline-block; animation: slide 28s linear infinite; }
+  .ticker span { margin: 0 18px; }
+  .ticker i { font-style: normal; color: var(--red); }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker div { animation: none; } html { scroll-behavior: auto; } }
+
+  /* House rules */
+  .rules { background: var(--ink); color: var(--cream); margin-top: -18px; padding: 96px 0 70px; }
+  .rules h2 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 4vw, 46px); line-height: 1.05; margin: 0 0 40px; }
+  .rules ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; counter-reset: r; }
+  .rules li { counter-increment: r; border-top: 4px solid var(--gold); padding-top: 16px; }
+  .rules li::before { content: counter(r); display: block; font-family: var(--display); font-size: 64px; line-height: 1; color: var(--gold); }
+  .rules h3 { font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.1; margin: 12px 0 8px; }
+  .rules p { margin: 0; color: #c9cde0; }
+
+  footer { background: var(--ink); color: #c9cde0; border-top: 1px solid #2a3157; padding: 28px 0 40px; font-size: 15px; }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+  footer img { display: block; height: 64px; width: auto; }
+
+  @media (max-width: 880px) {
+    .hero .wrap { grid-template-columns: 1fr; gap: 44px; padding-top: 20px; padding-bottom: 70px; }
+    .hero::before { background:
+      radial-gradient(closest-side at 50% 22%, transparent 0 30%, var(--cream) 100%),
+      repeating-conic-gradient(from 0deg at 50% 22%, var(--cream-2) 0 7.5deg, var(--cream) 7.5deg 15deg); }
+    .machine { box-shadow: 8px 8px 0 var(--ink); }
+    .rules ol { grid-template-columns: 1fr; gap: 28px; }
+    .meantime svg { transform: rotate(60deg); }
+  }
+</style>
+</head>
+<body>
+<div class="awning" aria-hidden="true"></div>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1><span class="badge"><img src="logo-badge.webp" alt="King of the Claw" width="1774" height="887"></span></h1>
+        <p class="tagline">Claw machine empire coming to a <span>town near you.</span></p>
+        <p class="meantime">In the meantime, enjoy our game.
+          <svg viewBox="0 0 54 26" fill="none" stroke="#11162b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8c12-7 30-5 44 8"/><path d="M36 17l12 0 0-12"/></svg>
+        </p>
+      </div>
+
+      <div class="machine" id="play" tabindex="0" aria-label="Claw machine game. Use the left and right arrow keys to move and space to drop.">
+        <div class="marquee">Win a crown</div>
+        <canvas id="game" width="360" height="420" aria-hidden="true"></canvas>
+        <div class="status" aria-live="polite">
+          <span>Prizes won <b id="score">0</b></span>
+          <span>Rank <b id="rank">Peasant</b></span>
+        </div>
+        <div class="controls">
+          <button type="button" id="left" aria-label="Move claw left">◀</button>
+          <button type="button" id="drop" class="drop">Drop</button>
+          <button type="button" id="right" aria-label="Move claw right">▶</button>
+        </div>
+        <p class="hint">Drag or use the arrows to aim. Line it up dead centre or it slips.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true"><div>
+    <span>Coming soon</span><i>★</i><span>Claws that grip</span><i>★</i><span>Prizes worth winning</span><i>★</i><span>Long live the King</span><i>★</i><span>Coming soon</span><i>★</i><span>Claws that grip</span><i>★</i><span>Prizes worth winning</span><i>★</i><span>Long live the King</span><i>★</i><span>Coming soon</span><i>★</i><span>Claws that grip</span><i>★</i><span>Prizes worth winning</span><i>★</i><span>Long live the King</span><i>★</i><span>Coming soon</span><i>★</i><span>Claws that grip</span><i>★</i><span>Prizes worth winning</span><i>★</i><span>Long live the King</span><i>★</i>
+  </div></div>
+
+  <section class="rules">
+    <div class="wrap">
+      <h2>The King's rules</h2>
+      <ol>
+        <li><h3>Claws that grip</h3><p>No limp claws. Skill decides who walks away with the prize.</p></li>
+        <li><h3>Prizes worth winning</h3><p>Stuff you would actually want to carry home, restocked often.</p></li>
+        <li><h3>A town near you</h3><p>One machine at a time, until the King has one down your street.</p></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="logo-wide.webp" alt="King of the Claw" width="1905" height="826">
+    <span>© 2026 King of the Claw · kingoftheclaw.com</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = 360, H = 420, TAU = Math.PI * 2;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  const INK = '#11162b', GOLD = '#ffc20e', RED = '#e3262b';
+  const RAIL = 30, REST = 68, TIP = 38, FLOOR = H - 46;
+  const CHUTE_X = 46, WALL = 90, R = 22;
+  const SLOTS = [124, 174, 224, 274, 324];
+  const FURS = [['#c9772b', '#f3c88f'], ['#f48fb4', '#ffdbe7'], ['#62b0ff', '#d6ecff'], ['#f0d49a', '#fff5df'], ['#a58bf5', '#e6dcff'], ['#6fd3a0', '#dcf8e9']];
+  const RANKS = [[8, 'King of the Claw'], [5, 'Duke'], [3, 'Knight'], [1, 'Squire'], [0, 'Peasant']];
+  const DISPLAY = '"Titan One", "Arial Rounded MT Bold", "Arial Black", sans-serif';
+
+  const claw = { x: 200, y: REST, open: 1 };
+  let phase = 'idle', timer = 0, held = null, slipAt = null, score = 0;
+  let dir = 0, banner = '', bannerT = 0, t = 0;
+  const prizes = [], confetti = [];
+
+  /* ---------- drawing helpers ---------- */
+  function ell(c, x, y, rx, ry, rot, fill) {
+    c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU);
+    c.fillStyle = fill; c.fill(); c.stroke();
+  }
+
+  function drawBear(c, x, y, fur, light, rot, sy) {
+    c.save();
+    c.translate(x, y); c.rotate(rot || 0); c.scale(1, sy || 1);
+    c.strokeStyle = INK; c.lineWidth = 1.7; c.lineJoin = 'round';
+    ell(c, -9, -19, 5.2, 5.2, 0, fur); ell(c, 9, -19, 5.2, 5.2, 0, fur);
+    c.lineWidth = 0.001; ell(c, -9, -19, 2.4, 2.4, 0, light); ell(c, 9, -19, 2.4, 2.4, 0, light); c.lineWidth = 1.7;
+    ell(c, -9, 15, 7, 6, -0.2, fur); ell(c, 9, 15, 7, 6, 0.2, fur);
+    c.lineWidth = 0.001; ell(c, -9.5, 16, 3.6, 3, 0, light); ell(c, 9.5, 16, 3.6, 3, 0, light); c.lineWidth = 1.7;
+    ell(c, -13.5, 3, 5.2, 8, 0.55, fur); ell(c, 13.5, 3, 5.2, 8, -0.55, fur);
+    ell(c, 0, 7, 12, 11.5, 0, fur);
+    ell(c, 0, -9, 12.5, 11.5, 0, fur);
+    c.lineWidth = 0.001; ell(c, 0, -5, 6.2, 4.6, 0, light);
+    ell(c, -4.6, -11, 1.7, 1.9, 0, INK); ell(c, 4.6, -11, 1.7, 1.9, 0, INK);
+    ell(c, 0, -6.6, 2.1, 1.5, 0, INK);
+    c.lineWidth = 1.2; c.beginPath(); c.arc(0, -5.2, 2.6, 0.25, Math.PI - 0.25); c.stroke();
+    // bow tie
+    c.lineWidth = 1.4; c.fillStyle = RED;
+    c.beginPath(); c.moveTo(0, 3); c.lineTo(-7, -0.5); c.lineTo(-7, 6.5); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(0, 3); c.lineTo(7, -0.5); c.lineTo(7, 6.5); c.closePath(); c.fill(); c.stroke();
+    ell(c, 0, 3, 2, 2, 0, '#ff5a5f');
+    c.restore();
+  }
+
+  function drawCrown(c, x, y, rot, sy) {
+    c.save();
+    c.translate(x, y + 4); c.rotate(rot || 0); c.scale(1, sy || 1);
+    c.strokeStyle = INK; c.lineWidth = 2; c.lineJoin = 'round';
+    const g = c.createLinearGradient(0, -20, 0, 16);
+    g.addColorStop(0, '#ffe27a'); g.addColorStop(1, '#f2a900');
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(-19, 14); c.lineTo(-21, -10); c.lineTo(-10, 0); c.lineTo(0, -18); c.lineTo(10, 0); c.lineTo(21, -10); c.lineTo(19, 14);
+    c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#f2a900'; c.beginPath(); c.rect(-19, 8, 38, 7); c.fill(); c.stroke();
+    ell(c, -21, -11, 3, 3, 0, '#ffe27a'); ell(c, 0, -19, 3, 3, 0, '#ffe27a'); ell(c, 21, -11, 3, 3, 0, '#ffe27a');
+    c.fillStyle = RED;
+    for (const gx of [-10, 0, 10]) { c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx + 3, 4); c.lineTo(gx, 8); c.lineTo(gx - 3, 4); c.closePath(); c.fill(); c.stroke(); }
+    c.restore();
+  }
+
+  function drawPrize(c, p, x, y, rot) {
+    const sy = p.squash > 0 ? 1 - 0.18 * Math.sin(p.squash / 0.22 * Math.PI) : 1;
+    const yy = y + (1 - sy) * R;
+    if (p.kind === 'crown') drawCrown(c, x, yy, rot, sy);
+    else drawBear(c, x, yy, p.fur[0], p.fur[1], rot, sy);
+  }
+
+  /* ---------- static backdrop, drawn once ---------- */
+  const back = document.createElement('canvas');
+  back.width = W * dpr; back.height = H * dpr;
+  (function paintBackdrop() {
+    const c = back.getContext('2d');
+    c.scale(dpr, dpr);
+    // back wall
+    const wall = c.createLinearGradient(0, 0, 0, FLOOR);
+    wall.addColorStop(0, '#141b3f'); wall.addColorStop(1, '#2b3a86');
+    c.fillStyle = wall; c.fillRect(0, 0, W, H);
+    // diamond wallpaper
+    c.fillStyle = 'rgba(255, 194, 14, .09)';
+    for (let row = 0; row < 12; row++) for (let col = 0; col < 11; col++) {
+      const px = col * 36 + (row % 2 ? 18 : 0), py = 44 + row * 30;
+      c.beginPath(); c.moveTo(px, py - 7); c.lineTo(px + 5, py); c.lineTo(px, py + 7); c.lineTo(px - 5, py); c.closePath(); c.fill();
+    }
+    // spotlight
+    const spot = c.createRadialGradient(W / 2 + 30, 40, 10, W / 2 + 30, 40, 300);
+    spot.addColorStop(0, 'rgba(255,255,255,.16)'); spot.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = spot; c.fillRect(0, 0, W, H);
+
+    // heap of plush behind the front row
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const heap = [];
+    for (let i = 0; i < 20; i++) heap.push({ x: 112 + rnd() * 232, y: FLOOR - 26 - rnd() * 50, rot: (rnd() - 0.5) * 1.8, fur: FURS[Math.floor(rnd() * FURS.length)] });
+    heap.sort((a, b) => a.y - b.y);
+    for (const b of heap) drawBear(c, b.x, b.y, b.fur[0], b.fur[1], b.rot, 1);
+    const shade = c.createLinearGradient(0, FLOOR - 110, 0, FLOOR);
+    shade.addColorStop(0, 'rgba(17,22,43,0)'); shade.addColorStop(1, 'rgba(17,22,43,.62)');
+    c.fillStyle = shade; c.fillRect(WALL, FLOOR - 110, W - WALL, 110);
+
+    // floor
+    c.fillStyle = RED; c.fillRect(WALL, FLOOR, W - WALL, H - FLOOR);
+    c.fillStyle = '#ff5a5f'; c.fillRect(WALL, FLOOR, W - WALL, 5);
+    c.fillStyle = INK; c.fillRect(WALL, FLOOR - 2, W - WALL, 2.5);
+    c.fillStyle = 'rgba(17,22,43,.25)'; c.fillRect(WALL, FLOOR + 30, W - WALL, 16);
+
+    // prize chute
+    const top = FLOOR - 44;
+    c.fillStyle = '#070a16'; c.fillRect(0, top, WALL, H - top);
+    const pit = c.createLinearGradient(0, top, 0, H);
+    pit.addColorStop(0, 'rgba(255,194,14,.20)'); pit.addColorStop(.6, 'rgba(255,194,14,0)');
+    c.fillStyle = pit; c.fillRect(0, top, WALL, H - top);
+    // hazard lip
+    c.save(); c.beginPath(); c.rect(0, top - 8, WALL, 8); c.clip();
+    c.fillStyle = GOLD; c.fillRect(0, top - 8, WALL, 8);
+    c.fillStyle = INK;
+    for (let sx = -10; sx < WALL + 10; sx += 14) { c.beginPath(); c.moveTo(sx, top); c.lineTo(sx + 7, top); c.lineTo(sx + 15, top - 8); c.lineTo(sx + 8, top - 8); c.closePath(); c.fill(); }
+    c.restore();
+    c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(-2, top - 8, WALL + 1, 8);
+    // divider post
+    const post = c.createLinearGradient(WALL - 7, 0, WALL, 0);
+    post.addColorStop(0, '#ffe27a'); post.addColorStop(1, '#e09a00');
+    c.fillStyle = post; c.fillRect(WALL - 7, top - 8, 7, H - top + 8);
+    c.strokeRect(WALL - 7, top - 8, 7, H - top + 10);
+    // sign
+    c.fillStyle = GOLD; c.strokeStyle = INK; c.lineWidth = 2;
+    c.beginPath(); c.roundRect(10, FLOOR - 8, 62, 22, 5); c.fill(); c.stroke();
+    c.fillStyle = INK; c.font = '13px ' + DISPLAY; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('PRIZE', 41, FLOOR + 4);
+    c.fillStyle = GOLD;
+    c.beginPath(); c.moveTo(31, FLOOR + 22); c.lineTo(51, FLOOR + 22); c.lineTo(41, FLOOR + 36); c.closePath(); c.fill();
+  })();
+
+  /* ---------- game state ---------- */
+  function spawn(slot, fromTop) {
+    const crown = Math.random() < 0.14;
+    prizes.push({
+      slot, x: SLOTS[slot] + (Math.random() * 8 - 4),
+      y: fromTop ? -R : FLOOR - R, vy: 0, falling: !!fromTop, won: false, squash: 0,
+      kind: crown ? 'crown' : 'bear',
+      fur: FURS[Math.floor(Math.random() * FURS.length)],
+      rot: (Math.random() - 0.5) * 0.24
+    });
+  }
+  SLOTS.forEach((_, i) => spawn(i, false));
+
+  function say(text) { banner = text; bannerT = 1.6; }
+
+  function setScore() {
+    document.getElementById('score').textContent = score;
+    document.getElementById('rank').textContent = RANKS.find(r => score >= r[0])[1];
+  }
+
+  function burst() {
+    const colors = [GOLD, RED, '#ffffff', '#62b0ff', '#6fd3a0'];
+    for (let i = 0; i < 46; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.35) * 1.7, sp = 180 + Math.random() * 260;
+      confetti.push({ x: CHUTE_X, y: FLOOR - 50, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: Math.random() * TAU, vr: (Math.random() - 0.5) * 14, life: 1.5 + Math.random() * 0.6, c: colors[i % colors.length], w: 4 + Math.random() * 4 });
+    }
+  }
+
+  function drop() { if (phase === 'idle') phase = 'drop'; }
+
+  function update(dt) {
+    t += dt;
+    if (bannerT > 0) bannerT -= dt;
+
+    if (phase === 'idle') {
+      claw.x = Math.max(CHUTE_X, Math.min(W - 30, claw.x + dir * 170 * dt));
+      claw.open = Math.min(1, claw.open + dt * 4);
+    } else if (phase === 'drop') {
+      claw.y += 230 * dt;
+      const tip = claw.y + TIP;
+      const hit = prizes.some(p => !p.falling && Math.abs(p.x - claw.x) < R + 4 && tip >= p.y - 2);
+      if (hit || tip >= FLOOR - 4) { phase = 'close'; timer = 0.28; }
+    } else if (phase === 'close') {
+      claw.open = Math.max(0, claw.open - dt * 5);
+      timer -= dt;
+      if (timer <= 0) {
+        let best = null;
+        for (const p of prizes) {
+          if (p.falling) continue;
+          const dx = Math.abs(p.x - claw.x);
+          if (dx < 17 && (!best || dx < Math.abs(best.x - claw.x))) best = p;
+        }
+        held = best; slipAt = null;
+        if (held) {
+          const grip = 1 - Math.abs(held.x - claw.x) / 17;
+          if (grip < 0.5 || Math.random() < 0.08) slipAt = REST + (claw.y - REST) * (0.25 + Math.random() * 0.5);
+        }
+        phase = 'rise';
+      }
+    } else if (phase === 'rise') {
+      claw.y -= 170 * dt;
+      if (held && slipAt !== null && claw.y <= slipAt) {
+        held.falling = true; held.vy = 0; held = null;
+        say('It slipped!');
+      }
+      if (claw.y <= REST) {
+        claw.y = REST;
+        if (held) phase = 'carry';
+        else { phase = 'idle'; if (bannerT <= 0) say('Missed!'); }
+      }
+    } else if (phase === 'carry') {
+      claw.x -= 160 * dt;
+      if (claw.x <= CHUTE_X) {
+        claw.x = CHUTE_X;
+        held.falling = true; held.won = true; held.vy = 0; held = null;
+        phase = 'release'; timer = 0.45;
+      }
+    } else if (phase === 'release') {
+      claw.open = Math.min(1, claw.open + dt * 5);
+      timer -= dt;
+      if (timer <= 0) phase = 'idle';
+    }
+
+    if (held) { held.x = claw.x; held.y = claw.y + TIP + R - 14; }
+
+    for (let i = prizes.length - 1; i >= 0; i--) {
+      const p = prizes[i];
+      if (p.squash > 0) p.squash -= dt;
+      if (!p.falling) continue;
+      p.vy += 1100 * dt; p.y += p.vy * dt;
+      if (p.won) {
+        if (p.y > H + R) {
+          prizes.splice(i, 1);
+          score++; setScore(); burst();
+          say(score === 8 ? 'All hail the King!' : (p.kind === 'crown' ? 'A crown!' : 'Winner!'));
+          const slot = p.slot;
+          setTimeout(() => spawn(slot, true), 700);
+        }
+      } else if (p.y >= FLOOR - R) {
+        p.y = FLOOR - R; p.falling = false; p.squash = 0.22;
+      }
+    }
+
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      const f = confetti[i];
+      f.vy += 520 * dt; f.vx *= 0.985; f.x += f.vx * dt; f.y += f.vy * dt; f.r += f.vr * dt; f.life -= dt;
+      if (f.life <= 0 || f.y > H + 10) confetti.splice(i, 1);
+    }
+  }
+
+  /* ---------- per-frame drawing ---------- */
+  function metal(x0, x1) {
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, '#8d96a8'); g.addColorStop(.35, '#f4f6fa'); g.addColorStop(.7, '#aab2c2'); g.addColorStop(1, '#6f788c');
+    return g;
+  }
+
+  function drawRig() {
+    // valance with bulbs
+    ctx.fillStyle = RED; ctx.fillRect(0, 0, W, 16);
+    ctx.fillStyle = INK; ctx.fillRect(0, 16, W, 2.5);
+    for (let i = 0; i < 12; i++) {
+      const on = (Math.floor(t * 2.5) + i) % 2 === 0, bx = 15 + i * 30;
+      if (on) { ctx.fillStyle = 'rgba(255, 220, 110, .35)'; ctx.beginPath(); ctx.arc(bx, 8, 8, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = on ? '#fff2b0' : '#b98a12'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(bx, 8, 4, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+    // rail
+    const rg = ctx.createLinearGradient(0, RAIL - 4, 0, RAIL + 4);
+    rg.addColorStop(0, '#e9edf4'); rg.addColorStop(1, '#7c8598');
+    ctx.fillStyle = rg; ctx.fillRect(0, RAIL - 4, W, 8);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.strokeRect(-2, RAIL - 4, W + 4, 8);
+  }
+
+  function drawClaw() {
+    const { x, y, open } = claw;
+    // cable
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, RAIL); ctx.lineTo(x, y); ctx.stroke();
+    ctx.strokeStyle = '#c7cedb'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x, RAIL); ctx.lineTo(x, y); ctx.stroke();
+    // trolley
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillStyle = GOLD; ctx.beginPath(); ctx.roundRect(x - 20, RAIL - 9, 40, 18, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x - 12, RAIL, 2, 0, TAU); ctx.arc(x + 12, RAIL, 2, 0, TAU); ctx.fill();
+
+    // prongs: ink underlay, metal on top, then a highlight
+    const spread = 8 + open * 15;
+    const path = s => {
+      ctx.beginPath();
+      ctx.moveTo(x + s * 8, y + 10);
+      ctx.quadraticCurveTo(x + s * (spread + 15), y + 14, x + s * (spread + 3), y + 28);
+      ctx.lineTo(x + s * (spread - 3), y + TIP);
+    };
+    ctx.lineJoin = 'round';
+    for (const s of [-1, 1]) {
+      path(s); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
+      path(s); ctx.strokeStyle = s < 0 ? '#c3cad6' : '#9aa3b5'; ctx.lineWidth = 5.4; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + s * 10, y + 11); ctx.quadraticCurveTo(x + s * (spread + 11), y + 14, x + s * (spread + 2), y + 26);
+      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    // centre prong
+    ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 21); ctx.stroke();
+    ctx.strokeStyle = '#b3bbc9'; ctx.lineWidth = 4.4; ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 21); ctx.stroke();
+    // hub
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillStyle = metal(x - 9, x + 9);
+    ctx.beginPath(); ctx.roundRect(x - 7, y - 14, 14, 14, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = metal(x - 14, x + 14);
+    ctx.beginPath(); ctx.roundRect(x - 14, y - 2, 28, 14, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#5d6679'; ctx.fillRect(x - 13, y + 3, 26, 3);
+  }
+
+  function draw() {
+    ctx.drawImage(back, 0, 0, W, H);
+    drawRig();
+
+    // prizes with floor shadows
+    for (const p of prizes) {
+      if (p === held) continue;
+      if (!p.won) {
+        const h = Math.max(0, Math.min(1, (FLOOR - R - p.y) / 200));
+        ctx.fillStyle = `rgba(7,10,22,${0.38 * (1 - h)})`;
+        ctx.beginPath(); ctx.ellipse(p.x, FLOOR + 1, 19 * (1 - h * 0.5), 4.5, 0, 0, TAU); ctx.fill();
+      }
+      drawPrize(ctx, p, p.x, p.y, p.rot);
+    }
+
+    if (held) {
+      // held prize swings from the claw tip
+      const sway = Math.sin(t * 7) * (phase === 'carry' ? 0.13 : 0.06);
+      const px = claw.x, py = claw.y + 10;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(sway);
+      drawPrize(ctx, held, 0, held.y - py, held.rot);
+      ctx.restore();
+    }
+    drawClaw();
+
+    for (const f of confetti) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, f.life * 2);
+      ctx.translate(f.x, f.y); ctx.rotate(f.r);
+      ctx.fillStyle = f.c; ctx.fillRect(-f.w / 2, -f.w / 4, f.w, f.w / 2);
+      ctx.restore();
+    }
+
+    // glass glare
+    ctx.save();
+    ctx.globalAlpha = 0.07; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.moveTo(210, 18); ctx.lineTo(262, 18); ctx.lineTo(92, H); ctx.lineTo(40, H); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(282, 18); ctx.lineTo(300, 18); ctx.lineTo(130, H); ctx.lineTo(112, H); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    if (bannerT > 0) {
+      const pop = 1 + Math.max(0, bannerT - 1.4) * 2.5;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, bannerT * 2);
+      ctx.translate(W / 2 + 20, 150); ctx.rotate(-0.05); ctx.scale(pop, pop);
+      ctx.font = '30px ' + DISPLAY; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.fillStyle = GOLD;
+      ctx.strokeText(banner, 0, 0); ctx.fillText(banner, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.033, (now - last) / 1000); last = now;
+    update(dt); draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- controls ---------- */
+  function hold(id, d) {
+    const b = document.getElementById(id);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); dir = d; });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (dir === d) dir = 0; });
+  }
+  hold('left', -1); hold('right', 1);
+  document.getElementById('drop').addEventListener('click', drop);
+
+  function aim(e) {
+    if (phase !== 'idle') return;
+    const r = canvas.getBoundingClientRect();
+    claw.x = Math.max(CHUTE_X, Math.min(W - 30, (e.clientX - r.left) / r.width * W));
+  }
+  let dragging = false;
+  canvas.addEventListener('pointerdown', e => { dragging = true; canvas.setPointerCapture(e.pointerId); aim(e); });
+  canvas.addEventListener('pointermove', e => { if (dragging || e.pointerType === 'mouse') aim(e); });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+
+  const machine = document.getElementById('play');
+  machine.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { dir = -1; e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { dir = 1; e.preventDefault(); }
+    else if (e.key === ' ' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (e.target.tagName !== 'BUTTON' || e.key === 'ArrowDown') drop();
+    }
+  });
+  machine.addEventListener('keyup', e => {
+    if ((e.key === 'ArrowLeft' && dir === -1) || (e.key === 'ArrowRight' && dir === 1)) dir = 0;
+  });
+  machine.addEventListener('blur', () => { dir = 0; }, true);
+})();
+</script>
+</body>
+</html>
